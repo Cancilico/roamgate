@@ -7,7 +7,11 @@ import {
 import { store, useStoreSelector } from "../store";
 import type { Pane } from "../types";
 import { agentClass, basename, shortId } from "../utils";
-import { agentStateKind, shouldShowAgentStatusLabel } from "./agentSession";
+import {
+  agentStateKind,
+  paneRecentWork,
+  shouldShowAgentStatusLabel,
+} from "./agentSession";
 import { AgentStatusIcon } from "./AgentStatusIcon";
 import { observeClampedContextMenu } from "./contextMenuPosition";
 import { TREE_DEPTH_INDENT } from "./treeIndent";
@@ -95,6 +99,10 @@ export function AgentRow({
   const showStatus = shouldShowAgentStatusLabel(status);
   const nested = variant === "nested";
   const locationName = agentLocationName(pane);
+  const recentWork = paneRecentWork(pane);
+  const recentWorkMeta = recentWork
+    ? [recentWork.issue, recentWork.ago].filter(Boolean).join(" · ")
+    : "";
 
   return (
     <div
@@ -198,7 +206,9 @@ export function AgentRow({
         e.preventDefault();
         openMenu(e.clientX, e.clientY);
       }}
-      title={[pane.pane_id, tabLabel, pane.cwd].filter(Boolean).join(" · ")}
+      title={[pane.pane_id, tabLabel, pane.cwd, recentWork?.ask]
+        .filter(Boolean)
+        .join(" · ")}
       aria-label={`${pane.agent ?? "Agent"} pane${tabLabel ? `, tab ${tabLabel}` : ""}, status ${pane.agent_status}`}
     >
       <AgentStatusIcon agent={pane.agent} status={pane.agent_status} />
@@ -228,6 +238,14 @@ export function AgentRow({
           <div className="agent-sub muted">
             {pane.agent ?? "Agent"}
             {pane.cwd ? ` · ${basename(pane.cwd)}` : ""}
+          </div>
+        ) : null}
+        {recentWork ? (
+          <div className="agent-recent muted">
+            <span className="agent-recent-ask">{recentWork.ask}</span>
+            {recentWorkMeta ? (
+              <span className="agent-recent-meta">{recentWorkMeta}</span>
+            ) : null}
           </div>
         ) : null}
       </div>

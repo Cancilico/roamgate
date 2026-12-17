@@ -87,6 +87,8 @@ export interface Pane {
   state_change_seq?: number;
   /** Session file modification time in epoch milliseconds, from the bridge. */
   last_activity_at?: number;
+  /** Sidebar tokens that Herdr plugins report on the pane (`pane.list`). */
+  tokens?: Record<string, unknown>;
   revision: number;
 }
 

@@ -149,6 +149,9 @@ have no editing, working-tree actions, or working-tree annotations.
   in ungrouped manual mode. Idle recency uses session-file activity, falling
   back to Herdr state changes. Preferences are browser-local; manual order is
   per connection.
+- Agent rows show each pane's last typed ask, its age and the issue or pull
+  request it last mentioned when a Herdr plugin reports the `ask`, `ago` and
+  `issue` sidebar tokens for it.
 - **Agent History** has User/Agent/Tool filters, loaded-text search, a minimap,
   and on-demand tool details. Its recent window is 200 conversation entries plus associated tools;
   exports stay complete. **Session Inspector** adds metadata, Timeline,
