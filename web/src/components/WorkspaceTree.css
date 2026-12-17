@@ -17,7 +17,8 @@
   font-size: 12px;
 }
 
-.workspace-tree-panel:focus-visible {
+.workspace-tree-panel:focus-visible,
+.agents-panel:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }

@@ -73,7 +73,7 @@ export function moveAgentPane(
 }
 
 export const AGENT_LIST_PREFERENCES_STORAGE_KEY = "agentListPreferences.v1";
-export type AgentSort = "attention" | "manual" | "workspace";
+export type AgentSort = "attention" | "recent-ask" | "manual" | "workspace";
 export type AgentGrouping = "none" | "status" | "workspace" | "agent";
 export type AgentListPreferences = { sort: AgentSort; grouping: AgentGrouping };
 
@@ -89,7 +89,9 @@ export function parseAgentListPreferences(
   }
   return {
     sort:
-      value.sort === "manual" || value.sort === "workspace"
+      value.sort === "manual" ||
+      value.sort === "workspace" ||
+      value.sort === "recent-ask"
         ? value.sort
         : "attention",
     grouping:
@@ -169,12 +171,22 @@ export function withAgentActivity(
   });
 }
 
+/**
+ * Sort key of the pane's most recent ask: the `recent` sidebar token of the
+ * Herdr `recent-work` plugin (zero-padded epoch seconds), or "" without one.
+ */
+function recentAskKey(pane: { tokens?: Record<string, unknown> }): string {
+  const key = pane.tokens?.recent;
+  return typeof key === "string" ? key : "";
+}
+
 export function sortAgentPanes<
   T extends {
     pane_id: string;
     agent_status: string;
     state_change_seq?: number;
     last_activity_at?: number;
+    tokens?: Record<string, unknown>;
   },
 >(
   panes: readonly T[],
@@ -183,6 +195,23 @@ export function sortAgentPanes<
 ): T[] {
   if (sort === "workspace") return [...panes];
   const ordered = orderAgentPanes(panes, preferredPaneIds);
+  if (sort === "recent-ask") {
+    // Same order as the plugin's Herdr view: what needs the user first, then
+    // the newest ask; panes without an ask come last within their status.
+    return ordered.sort((left, right) => {
+      const priority =
+        agentAttentionPriority(left.agent_status) -
+        agentAttentionPriority(right.agent_status);
+      if (priority) return priority;
+      const leftKey = recentAskKey(left);
+      const rightKey = recentAskKey(right);
+      if (leftKey !== rightKey) return leftKey > rightKey ? -1 : 1;
+      return (
+        (right.last_activity_at ?? 0) - (left.last_activity_at ?? 0) ||
+        (right.state_change_seq ?? 0) - (left.state_change_seq ?? 0)
+      );
+    });
+  }
   return sort === "attention"
     ? ordered.sort((left, right) => {
         const priority =
