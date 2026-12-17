@@ -1578,7 +1578,10 @@ export default function App() {
       return;
     }
     requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(".workspace-tree-panel")?.focus();
+      (
+        document.querySelector<HTMLElement>(".workspace-tree-panel") ??
+        document.querySelector<HTMLElement>(".agents-panel")
+      )?.focus();
     });
   }, [mobile]);
   const loadInspectorFilePreview = useCallback(

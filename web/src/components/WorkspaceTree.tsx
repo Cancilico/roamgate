@@ -120,7 +120,7 @@ function AgentLayoutControl({
 }) {
   return (
     <div className="workspace-agent-layout-control">
-      <span>Agents</span>
+      <span>Layout</span>
       <div role="group" aria-label="Agent list layout">
         <button
           type="button"
@@ -145,6 +145,14 @@ function AgentLayoutControl({
           onClick={() => onChange("separate")}
         >
           Separate
+        </button>
+        <button
+          type="button"
+          className={value === "agents" ? "is-active" : ""}
+          aria-pressed={value === "agents"}
+          onClick={() => onChange("agents")}
+        >
+          Agents
         </button>
       </div>
     </div>
@@ -652,9 +660,15 @@ export function WorkspaceTree({
       <AgentLayoutControl value={agentLayout} onChange={setAgentLayout} />
     </div>
   );
+  // "agents" shows this panel alone; "separate" shows it next to Workspaces.
+  const agentsOnly = agentLayout === "agents";
   const agentsPanel =
-    agentLayout === "separate" ? (
-      <div key="agents" className="panel agents-panel">
+    agentLayout === "separate" || agentsOnly ? (
+      <div
+        key="agents"
+        className={`panel agents-panel ${agentsOnly ? "is-only" : ""}`}
+        tabIndex={agentsOnly ? -1 : undefined}
+      >
         <div className="panel-head">
           <h2>Agents</h2>
           <div className="panel-actions agent-list-controls">
@@ -663,10 +677,11 @@ export function WorkspaceTree({
               icon={<ArrowDownWideNarrow size={15} aria-hidden="true" />}
               align="end"
               aria-label="Agent sort order"
-              title={`Sort agents: ${{ attention: "Attention first", workspace: "Workspace order", manual: "Manual order" }[agentListPreferences.sort]}`}
+              title={`Sort agents: ${{ attention: "Attention first", "recent-ask": "Needs you, then recent ask", workspace: "Workspace order", manual: "Manual order" }[agentListPreferences.sort]}`}
               value={agentListPreferences.sort}
               options={[
                 { value: "attention", label: "Attention first" },
+                { value: "recent-ask", label: "Needs you, then recent ask" },
                 { value: "workspace", label: "Workspace order" },
                 { value: "manual", label: "Manual order" },
               ]}
@@ -782,13 +797,17 @@ export function WorkspaceTree({
             <p className="muted">No agent sessions.</p>
           )}
         </div>
+        {agentsOnly ? (
+          <AgentLayoutControl value={agentLayout} onChange={setAgentLayout} />
+        ) : null}
       </div>
     ) : null;
 
   return (
     <>
-      {agentsFirst ? agentsPanel : workspacePanel}
-      {agentsFirst ? workspacePanel : agentsPanel}
+      {agentsFirst ? agentsPanel : null}
+      {agentsOnly ? null : workspacePanel}
+      {agentsFirst ? null : agentsPanel}
       <ContextMenu
         state={menu}
         pinnedWorkspaceKeys={pinnedWorkspaceSet}

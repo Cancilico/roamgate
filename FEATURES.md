@@ -144,9 +144,11 @@ have no editing, working-tree actions, or working-tree annotations.
 
 - See recognized agents and working/blocked/done/idle status; focus their panes
   from the tree, switcher, command menu, Agent panel, or notifications.
-- Choose nested agents, **Agents: Separate**, or **Agents: Compact**. Separate
-  supports attention-first, workspace/manual ordering, grouping, and dragging
-  in ungrouped manual mode. Idle recency uses session-file activity, falling
+- Choose nested agents, **Layout: Separate**, **Layout: Compact**, or
+  **Layout: Agents**, which shows the Agents panel alone. Separate and Agents
+  support attention-first, workspace/manual ordering, grouping, and dragging
+  in ungrouped manual mode. **Needs you, then recent ask** orders each status
+  by the `recent` sidebar token of a Herdr plugin, newest first. Idle recency uses session-file activity, falling
   back to Herdr state changes. Preferences are browser-local; manual order is
   per connection.
 - Agent rows show each pane's last typed ask, its age and the issue or pull

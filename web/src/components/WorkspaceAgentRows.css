@@ -50,6 +50,10 @@
   margin: 0;
 }
 
+.sidebar-content > .agents-panel.is-only {
+  flex: 1 1 0;
+}
+
 .agents-panel {
   display: flex;
   flex-direction: column;
