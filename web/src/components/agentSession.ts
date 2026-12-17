@@ -261,6 +261,44 @@ export function firstLinePreview(text: string, max = 96) {
   return line.length > max ? `${line.slice(0, max)}…` : line;
 }
 
+export type PaneRecentWork = {
+  /** The last prompt the user typed in the pane. */
+  ask: string;
+  /** How long ago that was, already formatted ("7m", "2d"). */
+  ago: string;
+  /** The issue or pull request the session last mentioned ("hub#12"). */
+  issue: string;
+};
+
+const RECENT_WORK_MAX_LENGTH = 160;
+
+function recentWorkToken(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const text = value.replace(/\s+/g, " ").trim();
+  return text.length > RECENT_WORK_MAX_LENGTH
+    ? `${text.slice(0, RECENT_WORK_MAX_LENGTH)}…`
+    : text;
+}
+
+/**
+ * Reads the `ask`, `ago` and `issue` sidebar tokens that the Herdr
+ * `recent-work` plugin reports on agent panes. Panes without an ask have
+ * nothing to show.
+ */
+export function paneRecentWork(
+  pane: Pick<Pane, "tokens">,
+): PaneRecentWork | null {
+  const tokens = pane.tokens;
+  if (!tokens || typeof tokens !== "object") return null;
+  const ask = recentWorkToken(tokens.ask);
+  if (!ask) return null;
+  return {
+    ask,
+    ago: recentWorkToken(tokens.ago),
+    issue: recentWorkToken(tokens.issue),
+  };
+}
+
 export function formatCount(value: number) {
   return new Intl.NumberFormat("en-US").format(value);
 }
