@@ -151,6 +151,39 @@ describe("agent attention and grouping", () => {
     expect(
       parseAgentListPreferences('{"sort":"manual","grouping":"workspace"}'),
     ).toEqual({ sort: "manual", grouping: "workspace" });
+    expect(
+      parseAgentListPreferences('{"sort":"recent-ask","grouping":"status"}'),
+    ).toEqual({ sort: "recent-ask", grouping: "status" });
+  });
+
+  test("orders by what needs the user, then by the most recent ask", () => {
+    const panes = [
+      { pane_id: "idle-old", agent_status: "idle", tokens: { recent: "001" } },
+      { pane_id: "idle-none", agent_status: "idle", last_activity_at: 9 },
+      { pane_id: "idle-new", agent_status: "idle", tokens: { recent: "003" } },
+      { pane_id: "work", agent_status: "working", tokens: { recent: "009" } },
+      { pane_id: "done", agent_status: "done", tokens: { recent: "002" } },
+      { pane_id: "blocked-old", agent_status: "blocked" },
+      {
+        pane_id: "blocked-new",
+        agent_status: "blocked",
+        tokens: { recent: "001" },
+      },
+      { pane_id: "idle-bad", agent_status: "idle", tokens: { recent: 7 } },
+    ];
+    expect(
+      sortAgentPanes(panes, ["idle-old"], "recent-ask").map((p) => p.pane_id),
+    ).toEqual([
+      "blocked-new",
+      "blocked-old",
+      "done",
+      "work",
+      "idle-new",
+      "idle-old",
+      "idle-none",
+      "idle-bad",
+    ]);
+    expect(panes[0].pane_id).toBe("idle-old");
   });
 });
 
