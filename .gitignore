@@ -23,3 +23,6 @@ server/roamgate
 server/roamgate.exe
 server/roamgate-*
 server/*.bun-build
+server/*.map
+# Stamp of the revision a devbox source build was made from
+server/.cancilico-source-build
