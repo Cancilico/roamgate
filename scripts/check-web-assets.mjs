@@ -7,7 +7,9 @@ const publicRoot = fileURLToPath(new URL("../server/public/", import.meta.url));
 const maxFileCount = 160;
 const maxTotalBytes = 12 * 1024 * 1024;
 const maxInitialJsBytes = 660 * 1024;
-const maxInitialJsGzipBytes = 200 * 1024;
+// 4 KiB above the 200 KiB this fork inherited: the voice control loads with
+// the app, and the file-count budget leaves no room for another lazy chunk.
+const maxInitialJsGzipBytes = 204 * 1024;
 const maxInitialCssBytes = 196 * 1024;
 
 /** Follow eager imports only, from app entries or explicitly selected features. */
