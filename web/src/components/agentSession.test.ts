@@ -8,6 +8,7 @@ import {
   groupTrajectoryTurns,
   type AgentSessionTrajectoryStep,
   paneHasAgentHistory,
+  paneRecentWork,
   shouldShowAgentStatusLabel,
   summarizeTabAgents,
   toolArgumentsPreview,
@@ -162,6 +163,37 @@ describe("agent session presentation", () => {
     expect(
       toolArgumentsPreview({ command: "x".repeat(120) }, undefined, 10),
     ).toBe(`${"x".repeat(10)}…`);
+  });
+
+  test("reads the recent-work plugin tokens from a pane", () => {
+    expect(
+      paneRecentWork({
+        tokens: {
+          ask: "  fix the\nlogin  bug ",
+          ago: "7m",
+          issue: "hub#12",
+          recent: "001797081213",
+        },
+      }),
+    ).toEqual({ ask: "fix the login bug", ago: "7m", issue: "hub#12" });
+    expect(paneRecentWork({ tokens: { ask: "status?" } })).toEqual({
+      ask: "status?",
+      ago: "",
+      issue: "",
+    });
+    expect(paneRecentWork({ tokens: { ask: "x".repeat(200) } })?.ask).toBe(
+      `${"x".repeat(160)}…`,
+    );
+  });
+
+  test("shows no recent work without a usable ask", () => {
+    expect(paneRecentWork({})).toBeNull();
+    expect(paneRecentWork({ tokens: {} })).toBeNull();
+    expect(
+      paneRecentWork({ tokens: { ago: "7m", issue: "hub#12" } }),
+    ).toBeNull();
+    expect(paneRecentWork({ tokens: { ask: "   " } })).toBeNull();
+    expect(paneRecentWork({ tokens: { ask: 42 } })).toBeNull();
   });
 
   test("previews the first non-empty line with truncation", () => {
